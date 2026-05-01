@@ -1,0 +1,13 @@
+# Compiled class file
+*.class
+bin/
+
+# Log file
+*.log
+
+# TeX temporary files
+*.aux
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz

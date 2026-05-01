@@ -1,0 +1,80 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[francais]{babel}
+\usepackage{hyperref}
+\usepackage{geometry}
+
+\geometry{
+  a4paper,
+  left=15mm,
+  right=15mm,
+  top=12mm,
+  bottom=12mm,
+}
+
+\title{Rapport du Mini-Projet : Gestion de Flotte de Véhicules}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+Ce rapport présente le travail réalisé dans le cadre du mini-projet de Programmation Orientée Objet (POO) en Java. L'objectif principal de ce projet était de concevoir et développer une application console permettant de gérer une flotte de véhicules diversifiés (voitures, motos, camions). 
+
+La réalisation de cette application a demandé la mise en œuvre de plusieurs concepts fondamentaux de la POO, tels que l'abstraction, l'encapsulation, l'héritage, le polymorphisme, l'utilisation d'interfaces, ainsi que la gestion rigoureuse des collections et des exceptions. L'approche choisie se veut didactique, avec un code simple, lisible, et structuré logiquement.
+
+\section{Architecture et Structure du Projet}
+Pour garantir une bonne séparation des responsabilités et faciliter la compréhension du code, nous avons divisé le projet en trois packages distincts :
+\begin{itemize}
+    \item \textbf{\texttt{vehicule}} : Contient toute la logique métier des engins. On y retrouve la classe abstraite \texttt{Vehicule}, les classes instanciables \texttt{Voiture}, \texttt{Moto} et \texttt{Camion}, ainsi que l'interface \texttt{Chargeable} et l'exception métier \texttt{VehiculeException}.
+    \item \textbf{\texttt{gestion}} : Regroupe la logique de traitement et d'organisation des données. La classe \texttt{GestionFlotte} sert de point central pour interagir avec la collection de véhicules (ajout, recherche, tri, affichage).
+    \item \textbf{\texttt{test}} : Comporte le point d'entrée du programme (\texttt{TestFlotte}) gérant les interactions avec l'utilisateur via la console et le menu interactif.
+\end{itemize}
+
+\section{Choix de conception}
+
+\subsection{Héritage et Abstraction}
+Le principe d'abstraction a été appliqué via la création d'une super-classe mère \texttt{Vehicule}. Celle-ci a été déclarée abstraite (\texttt{abstract}) car il est illogique d'instancier un véhicule générique ; la flotte ne peut être composée que de véhicules concrets. Cette classe factorise tous les attributs communs (immatriculation, marque, modèle, année et vitesse actuelle) ainsi que leurs getters/setters, réduisant massivement la duplication de code. Les méthodes telles que \texttt{demarrer()}, \texttt{accelerer()} et \texttt{freiner()} y sont définies comme abstraites pour imposer aux sous-classes (Voiture, Moto, Camion) de fournir leur propre implémentation spécifique.
+
+\subsection{Interfaces pour des comportements transversaux}
+Nous avons introduit l'interface \texttt{Chargeable} contenant les signatures des méthodes \texttt{charger(double poids)} et \texttt{decharger(double poids)}. Seul le \texttt{Camion} l'implémente. L'intérêt d'une interface plutôt que d'une méthode classique dans la classe mère réside dans sa flexibilité : si le projet évolue pour inclure des éléments qui ne sont pas des objets roulants motorisés mais qui peuvent transporter des charges (comme une remorque ou un conteneur maritime), ils pourront aussi implémenter \texttt{Chargeable} indépendamment de l'héritage de \texttt{Vehicule}.
+
+\subsection{Encapsulation stricte}
+L'encapsulation a été respectée partout dans le projet. Les attributs métiers sont masqués derrière des modificateurs \texttt{private} (dans les classes filles) ou \texttt{protected} (dans la classe mère, pour permettre l'accès direct aux éléments descendants). Aucun membre n'est public, garantissant que la modification de variables sensibles comme la vitesse ou la charge actuelle passe obligatoirement par des méthodes de contrôle expertes (\texttt{accelerer()}, \texttt{freiner()}).
+
+\subsection{Polymorphisme et Collections}
+L'utilisation de la liste \texttt{ArrayList<Vehicule>} illustre parfaitement le polymorphisme. La liste stocke des instances enfant (Voiture, Moto, Camion) mais les traite sous leur forme parente (\texttt{Vehicule}). Lors de l'appel d'une méthode comme \texttt{afficherInfos()}, Java utilise la \emph{liaison tardive} (late binding) pour exécuter dynamiquement la méthode redéfinie de la sous-classe correspondante.
+
+\subsection{Gestion robuste des exceptions}
+Afin d'éviter tout dysfonctionnement silencieux, nous avons créé une exception métier personnalisée : \texttt{VehiculeException}. Elle hérite de \texttt{Exception} pour forcer les développeurs à traiter les événements exceptionnels (Checked Exceptions). Elle est déclenchée lors :
+\begin{itemize}
+    \item De la création ou l'ajout d'un véhicule ayant une plaque d'immatriculation déjà enregistrée dans la flotte.
+    \item D'un freinage qui conduirait à une vitesse théorique négative.
+    \item D'une tentative de chargement de poids excédant la capacité maximale spécifiée pour un \texttt{Camion}.
+\end{itemize}
+
+\section{Difficultés rencontrées et solutions apportées}
+
+\subsection{La saisie utilisateur avec Scanner}
+L'une des difficultés les plus courantes en Java pour des projets consoles réside dans le composant \texttt{Scanner}. Lorsqu'on mélange des lectures de nombres (\texttt{nextInt()}, \texttt{nextDouble()}) et des lectures de chaînes de caractères (\texttt{nextLine()}), le caractère de basculement de ligne (la touche "Entrée") n'est souvent pas consommé par les méthodes numériques. 
+\textbf{Solution :} Nous avons mis un point d'honneur à systématiquement vider le tampon d'entrée (buffer) en ajoutant un \texttt{scanner.nextLine()} immédiat après chaque saisie mathématique si une saisie de texte devait suivre, évitant ainsi un décalage des questions posées à l'utilisateur.
+
+\subsection{Format régional des nombres à décimales}
+De plus, une erreur fréquente est survenue lors de la saisie de poids ou de cylindrées avec des nombres décimaux en console. Les systèmes d'exploitation (comme Windows ou Linux en français) exigent parfois une virgule au lieu du point décimal classique, provoquant une \texttt{InputMismatchException}. 
+\textbf{Solution :} Le comportement du `Scanner` a été standardisé en le combinant avec `scanner.useLocale(java.util.Locale.US);`, permettant d'ignorer la configuration linguistique de l'ordinateur et de forcer l'usage universel du point.
+
+\subsection{Le filtrage du type au moment de la conduite}
+Lors de l'implémentation de la partie permettant de "conduire" un véhicule sélectionné au hasard (le choix 12), il a été difficile d'utiliser les méthodes uniques telles que \texttt{klaxonner()} sur la voiture, \texttt{faireWheelie()} sur la moto, ou \texttt{charger()} sur le camion : la liste retournant un objet de type père \texttt{Vehicule}, le compilateur refusait d'utiliser ces fonctions.
+\textbf{Solution :} Nous avons utilisé l'opération \texttt{instanceof} couplée au Downcasting sécurisé. Par exemple : 
+\texttt{if (vCond instanceof Voiture) \{ ((Voiture)vCond).klaxonner(); \}}. Cela assure la stabilité tout en permettant un accès direct aux fonctions de très bas niveau.
+
+\subsection{Conservation de l'architecture de freinage}
+Le freinage pouvant engendrer une décélération produisant un résultat négatif, l'exception \texttt{VehiculeException} était pertinente. Cependant la vitesse est un attribut protégé placé dans la classe abstraite `Vehicule`. Il a fallu s'assurer que la surcharge logicielle (`@Override`) de la fonction \texttt{freiner} dans toutes les classes implémente correctement les tests limitatifs en protégeant proprement cette variable au sein des fonctions des enfants.
+
+\section{Conclusion}
+Ce projet a été une excellente opportunité de structurer un code purement Objet depuis la feuille blanche. En instaurant une hiérarchie riche (Véhicule, Voiture, Moto, Camion) et un système interactif rigoureux, il met en pratique avec efficacité tous les grands principes exigés. La manipulation conjointe des \texttt{ArrayList}, des classes abstraites, d'interfaces additionnelles, et des \texttt{try/catch} renforce les bonnes pratiques. Le code obtenu est clair, modulaire, facilement extensible, et prêt à accueillir des fonctionnalités d'IHM futures.
+
+\end{document}
